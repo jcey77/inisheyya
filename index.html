@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHEYA APP PREM & KEBSOS</title>
+    <style>
+        :root { --primary: #FF85A1; --bg: #FFF0F5; --border: #4A4A4A; --ready: #2ecc71; --sold: #e74c3c; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); padding: 20px; display: flex; flex-direction: column; align-items: center; margin: 0; transition: 0.3s; }
+        .admin-btn { position: fixed; top: 15px; right: 15px; background: white; border: 2px solid var(--border); border-radius: 10px; padding: 8px 12px; cursor: pointer; z-index: 1001; box-shadow: 3px 3px 0px var(--border); }
+        #admin-panel { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 2000; justify-content: center; align-items: center; padding: 10px; }
+        .admin-card { background: #fff; width: 100%; max-width: 500px; border: 3px solid var(--border); border-radius: 20px; padding: 20px; max-height: 90vh; overflow-y: auto; box-sizing: border-box; }
+        .admin-section { background: #fdf2f5; border: 1px solid var(--primary); padding: 15px; border-radius: 15px; margin-bottom: 15px; }
+        .container { width: 100%; max-width: 450px; background: white; border: 3px solid var(--border); border-radius: 25px; padding: 25px; box-shadow: 10px 10px 0px var(--border); position: relative; margin-top: 50px; }
+        .tab-btn { flex: 1; padding: 12px; border: 2px solid var(--border); border-radius: 12px; font-weight: bold; cursor: pointer; background: white; box-shadow: 4px 4px 0px var(--border); }
+        .tab-btn.active { background: var(--primary); color: white; transform: translate(2px, 2px); box-shadow: 1px 1px 0px var(--border); }
+        .price-box { background: #FFF9FA; border: 2px dashed var(--primary); border-radius: 15px; padding: 20px; text-align: center; margin-bottom: 20px; }
+        .status-badge { display: inline-block; padding: 4px 12px; border-radius: 8px; font-size: 0.75em; font-weight: bold; color: white; margin-bottom: 15px; }
+        input, select { width: 100%; padding: 12px; margin-bottom: 10px; border: 2px solid var(--border); border-radius: 10px; font-family: inherit; }
+        .btn-order { width: 100%; background: var(--primary); color: white; border: 2px solid var(--border); padding: 15px; border-radius: 15px; font-weight: 900; cursor: pointer; font-size: 1.1em; }
+        .stock-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #ddd; font-size: 0.8em; background: white; margin-bottom: 5px; border-radius: 8px; }
+        .toggle-stock { padding: 5px 10px; border-radius: 6px; border: none; cursor: pointer; color: white; font-weight: bold; min-width: 40px; }
+        .badge-type { font-size: 0.6em; padding: 2px 5px; background: #eee; border-radius: 4px; border: 1px solid #ccc; }
+        #close-overlay { display: none; position: absolute; top:0; left:0; width:100%; height:100%; background: rgba(255,255,255,0.9); z-index: 500; border-radius: 25px; justify-content: center; align-items: center; flex-direction: column; text-align: center; }
+    </style>
+</head>
+<body>
+
+<button class="admin-btn" onclick="openAdmin()">🌸</button>
+
+<div id="admin-panel">
+    <div class="admin-card">
+        <h2 style="text-align:center; color:var(--primary);">👑 OWNER PANEL V35</h2>
+        
+        <div class="admin-section">
+            <h4>📦 MANAJEMEN STOK (SEMUA)</h4>
+            <div id="stock-manager-list" style="max-height: 300px; overflow-y: auto; border: 1px solid #ddd; padding: 5px; border-radius: 10px;"></div>
+        </div>
+
+        <div class="admin-section">
+            <h4>⛔ KONTROL TOKO</h4>
+            <label style="font-weight: bold; cursor: pointer; color: red;">
+                <input type="checkbox" id="tutup-toko" onchange="upTheme()"> TUTUP TOKO SEKARANG
+            </label>
+        </div>
+
+        <div class="admin-section">
+            <h4>➕ TAMBAH PRODUK</h4>
+            <select id="add-tab"><option value="kebsos">🚀 KEBSOS</option><option value="app">📱 APPS</option></select>
+            <input type="text" id="add-cat" placeholder="Layanan">
+            <input type="text" id="add-name" placeholder="Paket">
+            <input type="number" id="add-price" placeholder="Harga">
+            <button onclick="addProduct()" style="width:100%; background:var(--ready); color:white; border:none; padding:10px; border-radius:8px; cursor:pointer;">SIMPAN</button>
+        </div>
+
+        <div class="admin-section">
+            <h4>💳 INFO PEMBAYARAN</h4>
+            <input type="text" id="pay-method" placeholder="Nama Bank/E-Wallet">
+            <input type="text" id="pay-acc" placeholder="Nomor Rekening/HP">
+            <input type="text" id="pay-name" placeholder="Atas Nama">
+            <button onclick="upTheme()" style="width:100%; background:#3498db; color:white; border:none; padding:10px; border-radius:8px; cursor:pointer;">SIMPAN PEMBAYARAN</button>
+        </div>
+
+        <div class="admin-section">
+            <h4>🎟️ KODE REDEEM</h4>
+            <input type="text" id="new-code" placeholder="KODE PROMO">
+            <input type="number" id="new-val" placeholder="Potongan Rp">
+            <button onclick="addPromo()" style="width:100%; background:var(--primary); color:white; border:none; padding:10px; border-radius:8px; cursor:pointer;">BUAT KODE</button>
+            <div id="promo-list-admin" style="margin-top:10px; font-size:0.8em;"></div>
+        </div>
+
+        <div class="admin-section">
+            <h4>🎨 TEMA & WA</h4>
+            <div style="display: flex; gap: 5px; margin-bottom: 10px;">
+                <input type="text" id="wa-num" placeholder="62..." onkeyup="upTheme()" style="flex: 1; margin-bottom:0;">
+                <button onclick="copyWA()" style="padding:0 10px; border-radius:10px; border:2px solid var(--border); cursor:pointer;">Salin 📋</button>
+            </div>
+            <div style="display:flex; gap:10px;">
+                <label>Warna: <input type="color" id="cp-main" onchange="upTheme()"></label>
+                <label>BG: <input type="color" id="cp-bg" onchange="upTheme()"></label>
+            </div>
+        </div>
+
+        <button onclick="document.getElementById('admin-panel').style.display='none'" style="width:100%; padding:12px; margin-top:10px; border-radius:10px; cursor:pointer; font-weight:bold;">KELUAR</button>
+    </div>
+</div>
+
+<div class="container" id="main-container">
+    <div id="close-overlay"><h1>⛔</h1><h2>TOKO TUTUP</h2></div>
+    <div style="display:flex; gap:10px; margin-bottom:15px;">
+        <button id="tab-kebsos" class="tab-btn active" onclick="switchTab('kebsos')">🚀 KEBSOS</button>
+        <button id="tab-app" class="tab-btn" onclick="switchTab('app')">📱 APPS</button>
+    </div>
+    <h1 style="text-align:center; color:var(--primary); margin:0;">SHEY ORDER</h1>
+    <center><div id="stock-status" class="status-badge"></div></center>
+    <label>📺 Layanan</label><select id="category" onchange="updateService()"></select>
+    <label>💎 Paket</label><select id="service" onchange="updatePrice()"></select>
+    <div class="price-box">
+        <div id="display-price" style="font-size:2.5em; font-weight:800; color:var(--primary);">Rp 0</div>
+        <div id="user-pay-info" style="display:none; background:#eee; padding:10px; border-radius:10px; font-size:0.8em; margin-top:10px;"></div>
+    </div>
+    <label>👤 Username / Link</label><input type="text" id="buyer-info" placeholder="@username">
+    <label>🎟️ Kode Redeem</label><input type="text" id="redeem-input" placeholder="Kode promo" onkeyup="applyRedeem()">
+    <button id="btn-order-main" class="btn-order" onclick="sendOrder()">ORDER SEKARANG</button>
+</div>
+
+<script>
+const listData = {
+    kebsos: {
+        "whatsapp channel": [{n:"10 member",p:1000,s:1},{n:"100 member",p:10000,s:1},{n:"500 member",p:50000,s:1},{n:"1000 member",p:100000,s:1},{n:"2000 member",p:200000,s:1},{n:"3000 member",p:300000,s:1}],
+        "tiktok followers": [{n:"100 followers",p:3950,s:1},{n:"500 followers",p:19750,s:1},{n:"1000 followers",p:39500,s:1},{n:"2000 followers",p:79000,s:1},{n:"3000 followers",p:118500,s:1},{n:"4000 followers",p:158000,s:1}],
+        "instagram like": [{n:"100 like",p:1000,s:1},{n:"500 like",p:5000,s:1},{n:"1000 like",p:10000,s:1},{n:"2000 like",p:20000,s:1},{n:"3000 like",p:30000,s:1},{n:"4000 like",p:40000,s:1},{n:"5000 like",p:50000,s:1}],
+        "instagram followers": [{n:"100 followers",p:5247,s:1},{n:"500 followers",p:26235,s:1},{n:"1000 followers",p:52470,s:1},{n:"2000 followers",p:104940,s:1},{n:"3000 followers",p:157410,s:1},{n:"4000 followers",p:209880,s:1}],
+        "tiktok view": [{n:"100 view",p:30,s:1},{n:"500 view",p:150,s:1},{n:"1000 view",p:300,s:1},{n:"2000 view",p:600,s:1},{n:"3000 view",p:900,s:1},{n:"4000 view",p:1200,s:1},{n:"5000 view",p:1500,s:1}],
+        "tiktok like": [{n:"100 like",p:550,s:1},{n:"500 like",p:2750,s:1},{n:"1000 like",p:5500,s:1},{n:"2000 like",p:11000,s:1},{n:"3000 like",p:16500,s:1},{n:"4000 like",p:27500,s:1}],
+        "spotify followers": [{n:"100 followers",p:900,s:1},{n:"500 followers",p:4500,s:1},{n:"1000 followers",p:9000,s:1},{n:"2000 followers",p:18000,s:1},{n:"3000 followers",p:27000,s:1},{n:"4000 followers",p:36000,s:1}],
+        "tiktok favorit/save": [{n:"100",p:20,s:1},{n:"500",p:100,s:1},{n:"1000",p:200,s:1},{n:"2000",p:400,s:1},{n:"3000",p:600,s:1},{n:"4000",p:800,s:1},{n:"5000",p:1000,s:1}],
+        "facebook followers": [{n:"50 followers",p:489,s:1},{n:"100 followers",p:978,s:1},{n:"500 followers",p:4890,s:1},{n:"1000 followers",p:9780,s:1},{n:"2000 followers",p:19560,s:1},{n:"3000 followers",p:29340,s:1},{n:"4000 followers",p:39120,s:1},{n:"5000 followers",p:48900,s:1}],
+        "twitter followers": [{n:"100 followers",p:2400,s:1},{n:"500 followers",p:12000,s:1},{n:"1000 followers",p:24000,s:1},{n:"2000 followers",p:48000,s:1},{n:"3000 followers",p:72000,s:1},{n:"4000 followers",p:96000,s:1},{n:"5000 followers",p:120000,s:1}],
+        "youtube subscribers": [{n:"100 sub",p:800,s:1},{n:"500 sub",p:4000,s:1},{n:"1000 sub",p:8000,s:1},{n:"2000 sub",p:16000,s:1},{n:"3000 sub",p:24000,s:1},{n:"4000 sub",p:32000,s:1},{n:"5000 sub",p:40000,s:1}],
+        "telegram public channel": [{n:"100 member",p:750,s:1},{n:"500 member",p:3750,s:1},{n:"1000 member",p:7500,s:1},{n:"2000 member",p:15000,s:1},{n:"3000 member",p:22000,s:1},{n:"4000 member",p:30000,s:1},{n:"5000 member",p:37000,s:1}]
+    },
+    app: {
+        "netflix": [{n:"1p2u",p:23200,s:1},{n:"1p1u",p:35200,s:1},{n:"1 minggu",p:15600,s:1}],
+        "scribd": [{n:"1 bulan privat",p:10000,s:1}],
+        "viu": [{n:"lifetime",p:2500,s:1}],
+        "youku": [{n:"sharing 1 bulan",p:8340,s:1},{n:"1 bulan privat",p:26000,s:1}],
+        "prime video": [{n:"1 bulan private",p:12200,s:1}],
+        "capcut": [{n:"privat 7 day",p:2000,s:1},{n:"sharing 1 bulan",p:3500,s:1},{n:"sharing 6 bulan",p:10000,s:1},{n:"sharing 12 bln",p:15200,s:1},{n:"private 1 bln",p:10000,s:1},{n:"private 6 bln",p:20000,s:1},{n:"private 12 bln",p:30500,s:1}],
+        "zoom": [{n:"privat 30 day",p:15000,s:1}],
+        "brainly": [{n:"1 tahun sharing",p:15000,s:1}],
+        "canva": [{n:"member 1 bulan",p:4000,s:1},{n:"member 1 tahun",p:8200,s:1},{n:"owner 1 bulan",p:15000,s:1},{n:"owner 1 tahun",p:30000,s:1}],
+        "bstation": [{n:"sharing 1 bulan",p:8000,s:1},{n:"private 1 bln",p:35000,s:1}],
+        "youtube indplan": [{n:"1 bulan",p:13300,s:1},{n:"1 bulan (v2)",p:13000,s:1}],
+        "wetv": [{n:"sharing 8u",p:8500,s:1},{n:"sharing 5u",p:12000,s:1},{n:"private",p:26000,s:1}],
+        "vidio platinum": [{n:"sharing 1 bln",p:23000,s:1},{n:"private 1 bln",p:39000,s:1},{n:"1 bln sharing",p:23000,s:1},{n:"1 bln privat",p:39000,s:1}],
+        "alight motion": [{n:"1 tahun",p:2500,s:1},{n:"2 tahun",p:5000,s:1},{n:"bulk 1 thn",p:12000,s:1}],
+        "picsart": [{n:"sharing 1 bln",p:5000,s:1},{n:"private 1 bln",p:12000,s:1}],
+        "crunchyroll": [{n:"35 hari sharing",p:8000,s:1}],
+        "hbo max": [{n:"sharing 1 bln",p:25000,s:1},{n:"standar privat 1 bln",p:85000,s:1}],
+        "iqiyi": [{n:"sharing standar",p:8000,s:1},{n:"sharing premium",p:10000,s:1},{n:"privat standar",p:35000,s:1},{n:"privat premium",p:45000,s:1}],
+        "lightroom": [{n:"1 tahun",p:18000,s:1}],
+        "vsco plus": [{n:"1 tahun andro/ios",p:17000,s:1}],
+        "dramabox": [{n:"sharing 1 bln",p:13000,s:1}],
+        "melolo": [{n:"sharing 1 bln",p:7000,s:1}],
+        "fizzo novel": [{n:"sharing 1 bln",p:5000,s:1}],
+        "chatgpt": [{n:"plus sharing 1 bln",p:12000,s:1},{n:"privat 1 bln",p:35000,s:1}],
+        "apple music": [{n:"invited 1 bln",p:7200,s:1},{n:"head 1 bln",p:15000,s:1}],
+        "loklok": [{n:"standar 1 bln",p:21000,s:1}]
+    }
+};
+
+let db = JSON.parse(localStorage.getItem('sh_db_v35')) || listData;
+let conf = JSON.parse(localStorage.getItem('sh_conf_v35')) || { wa:'62895324866749', tm:'#FF85A1', bg:'#FFF0F5', off:false, payM:'', payA:'', payN:'' };
+let promos = JSON.parse(localStorage.getItem('sh_promo_v35')) || {};
+let curTab = 'kebsos', currentDisc = 0;
+
+function openAdmin() { if(prompt("Sandi:") === "SHEYYA221") { document.getElementById('admin-panel').style.display="flex"; renderStockManager(); renderPromoAdmin(); } }
+function copyWA() { navigator.clipboard.writeText(conf.wa).then(() => { alert("Disalin!"); }); }
+
+function renderStockManager() {
+    let list = document.getElementById('stock-manager-list'); list.innerHTML = "";
+    ["kebsos", "app"].forEach(type => {
+        for(let cat in db[type]) {
+            db[type][cat].forEach((item, idx) => {
+                list.innerHTML += `<div class="stock-item">
+                <div style="flex:1"><span class="badge-type">${type.toUpperCase()}</span><br><b>${cat}</b> - ${item.n}</div>
+                <button class="toggle-stock" onclick="toggleStock('${type}','${cat}', ${idx})" style="background:${item.s ? 'var(--ready)':'var(--sold)'}">${item.s ? 'READY':'SOLD'}</button>
+                <button onclick="delProd('${type}','${cat}',${idx})" style="border:none; background:none; cursor:pointer;">❌</button></div>`;
+            });
+        }
+    });
+}
+
+function toggleStock(type, cat, idx) { db[type][cat][idx].s = db[type][cat][idx].s ? 0 : 1; save(); renderStockManager(); updatePrice(); }
+function delProd(type, cat, idx) { if(confirm("Hapus?")){ db[type][cat].splice(idx,1); if(db[type][cat].length==0) delete db[type][cat]; save(); init(); renderStockManager(); } }
+function save() { localStorage.setItem('sh_db_v35', JSON.stringify(db)); }
+
+function upTheme() { 
+    conf.tm = document.getElementById('cp-main').value; 
+    conf.bg = document.getElementById('cp-bg').value; 
+    conf.wa = document.getElementById('wa-num').value; 
+    conf.off = document.getElementById('tutup-toko').checked; 
+    conf.payM = document.getElementById('pay-method').value;
+    conf.payA = document.getElementById('pay-acc').value;
+    conf.payN = document.getElementById('pay-name').value;
+    localStorage.setItem('sh_conf_v35', JSON.stringify(conf)); 
+    applyStyles(); 
+}
+
+function applyStyles() {
+    document.documentElement.style.setProperty('--primary', conf.tm);
+    document.documentElement.style.setProperty('--bg', conf.bg);
+    document.getElementById('wa-num').value = conf.wa;
+    document.getElementById('cp-main').value = conf.tm;
+    document.getElementById('cp-bg').value = conf.bg;
+    document.getElementById('tutup-toko').checked = conf.off;
+    document.getElementById('pay-method').value = conf.payM || "";
+    document.getElementById('pay-acc').value = conf.payA || "";
+    document.getElementById('pay-name').value = conf.payN || "";
+    let info = document.getElementById('user-pay-info');
+    if(conf.payM) { info.style.display="block"; info.innerHTML = `💳 <b>Bayar via ${conf.payM}</b><br>${conf.payA}<br>a/n ${conf.payN}`; }
+    else { info.style.display="none"; }
+    const overlay = document.getElementById('close-overlay');
+    if(conf.off) { overlay.style.display="flex"; document.getElementById('main-container').style.filter="grayscale(1)"; }
+    else { overlay.style.display="none"; document.getElementById('main-container').style.filter="none"; updatePrice(); }
+}
+
+function addProduct() {
+    let t = document.getElementById('add-tab').value, c = document.getElementById('add-cat').value, n = document.getElementById('add-name').value, p = parseInt(document.getElementById('add-price').value);
+    if(c && n && p) { if(!db[t][c]) db[t][c]=[]; db[t][c].push({n,p,s:1}); save(); init(); renderStockManager(); }
+}
+
+function addPromo() { 
+    let c = document.getElementById('new-code').value.toUpperCase().trim(), v = parseInt(document.getElementById('new-val').value); 
+    if(c && v) { promos[c]=v; localStorage.setItem('sh_promo_v35', JSON.stringify(promos)); renderPromoAdmin(); } 
+}
+function renderPromoAdmin() {
+    let list = document.getElementById('promo-list-admin'); list.innerHTML = "";
+    for(let k in promos) { list.innerHTML += `<div>${k} (-${promos[k]}) <button onclick="delPromo('${k}')" style="border:none; background:none;">❌</button></div>`; }
+}
+function delPromo(k) { delete promos[k]; localStorage.setItem('sh_promo_v35', JSON.stringify(promos)); renderPromoAdmin(); }
+function applyRedeem() { let input = document.getElementById('redeem-input').value.toUpperCase().trim(); currentDisc = promos[input] || 0; updatePrice(); }
+
+function switchTab(t) { curTab = t; document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active')); document.getElementById('tab-'+t).classList.add('active'); init(); }
+
+function init() { 
+    let catEl = document.getElementById('category'); catEl.innerHTML = '<option value="">-- Layanan --</option>'; 
+    if(db[curTab]) Object.keys(db[curTab]).forEach(k => catEl.add(new Option(k, k))); 
+    updateService(); applyStyles(); 
+}
+
+function updateService() { 
+    let c = document.getElementById('category').value, sEl = document.getElementById('service'); 
+    sEl.innerHTML = '<option value="">-- Paket --</option>'; 
+    if(c && db[curTab][c]) db[curTab][c].forEach((item, i) => sEl.add(new Option(item.n, i))); 
+    updatePrice(); 
+}
+
+function updatePrice() {
+    let c = document.getElementById('category').value, i = document.getElementById('service').value, b = document.getElementById('stock-status'), btn = document.getElementById('btn-order-main');
+    if(c && i !== "") {
+        let p = db[curTab][c][i]; let total = Math.max(0, p.p - currentDisc);
+        document.getElementById('display-price').innerText = "Rp " + total.toLocaleString('id-ID');
+        b.innerText = p.s ? "STOK READY" : "STOK HABIS"; b.style.background = p.s ? "var(--ready)" : "var(--sold)";
+        btn.disabled = !p.s || conf.off; btn.style.opacity = (p.s && !conf.off) ? "1" : "0.5";
+    } else { document.getElementById('display-price').innerText = "Rp 0"; b.innerText = ""; b.style.background = "transparent"; }
+}
+
+function sendOrder() {
+    let c = document.getElementById('category').value, i = document.getElementById('service').value, u = document.getElementById('buyer-info').value;
+    if(!c || i === "" || !u) return alert("Lengkapi data!");
+    let p = db[curTab][c][i];
+    let text = `*─── ୨ SHEYYA ORDER ୧ ───*%0A👤 *User:* ${u}%0A📦 *Order:* ${c} ${p.n}%0A⭐ *Total:* Rp ${(p.p - currentDisc).toLocaleString()}%0A*──────────────────────────*`;
+    window.open(`https://wa.me/${conf.wa}?text=${text}`);
+}
+init();
+</script>
+</body>
+</html>
